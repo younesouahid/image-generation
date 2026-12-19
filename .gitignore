@@ -1,2 +1,32 @@
+# AI models and generated images
 /models/
 /outputs/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# IDE configuration
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Frontend
+node_modules/
+.next/
+dist/
+build/
+
+# Operating system
+.DS_Store
+Thumbs.db
