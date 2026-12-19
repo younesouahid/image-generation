@@ -41,3 +41,24 @@ export type ImageResponse =
 
 export type GenerationJobResponse =
   components["schemas"]["GenerationJobResponse"]
+
+export type SettingsResponse =
+  components["schemas"]["SettingsResponse"]
+
+export type SettingsUpdate =
+  components["schemas"]["SettingsUpdate"]
+
+export type Theme =
+  components["schemas"]["Theme"]
+
+export type UserResponse =
+  components["schemas"]["UserResponse"]
+
+export type UserUpdate =
+  components["schemas"]["UserUpdate"]
+
+export type UserRole =
+  components["schemas"]["UserRole"]
+
+export type ChangePasswordRequest =
+  components["schemas"]["ChangePasswordRequest"]

@@ -1,0 +1,131 @@
+.message-markdown {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--foreground);
+}
+
+.message-markdown > * + * {
+  margin-top: 1rem;
+}
+
+.message-markdown p {
+  margin-bottom: 0;
+}
+
+/* Headings */
+
+.message-markdown h1,
+.message-markdown h2,
+.message-markdown h3,
+.message-markdown h4 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.message-markdown h1 {
+  font-size: 1.5rem;
+}
+
+.message-markdown h2 {
+  font-size: 1.25rem;
+}
+
+.message-markdown h3 {
+  font-size: 1.1rem;
+}
+
+/* Lists */
+
+.message-markdown ul {
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+
+.message-markdown ol {
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+
+.message-markdown li {
+  margin: 0.3rem 0;
+}
+
+/* Links */
+
+.message-markdown a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Inline code */
+
+.message-markdown :not(pre) > code {
+  border-radius: 0.35rem;
+  background-color: var(--muted);
+  padding: 0.15rem 0.4rem;
+  font-size: 0.85em;
+}
+
+/* Code blocks */
+
+.message-markdown pre {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 0.85rem;
+  border: 1px solid var(--border);
+  background: #14151b;
+  padding: 1rem;
+  color: #e4e4e7;
+  line-height: 1.65;
+  font-size: 0.85rem;
+}
+
+.message-markdown pre code {
+  display: block;
+  background: transparent;
+  padding: 0;
+  white-space: pre;
+}
+
+/* Blockquotes */
+
+.message-markdown blockquote {
+  border-left: 3px solid var(--primary);
+  padding: 0.25rem 1rem;
+  color: var(--muted-foreground);
+}
+
+/* Tables */
+
+.message-markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.message-markdown th,
+.message-markdown td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+}
+
+.message-markdown th {
+  background: var(--muted);
+  font-weight: 600;
+}
+
+/* Separators */
+
+.message-markdown hr {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
