@@ -68,3 +68,20 @@ class ChatRepository(BaseRepository[Chat]):
         )
 
         return list(self.db.scalars(statement).all())
+
+    def find_owned_chat_for_update(
+        self,
+        chat_id: UUID,
+        user_id: UUID
+    ) -> Chat | None:
+
+        statement = (
+           select(Chat)
+           .where(
+               Chat.id == chat_id,
+               Chat.user_id == user_id
+           )
+           .with_for_update()
+        )
+
+        return self.db.scalar(statement)

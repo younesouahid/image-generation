@@ -6,6 +6,8 @@ from app.ai.engines.qwen_image import (
     ImageResult
 )
 
+from collections.abc import Callable
+
 
 class ModelManager:
 
@@ -18,15 +20,17 @@ class ModelManager:
 
     def chat(
         self,
-        messages: list[dict],
-        max_new_tokens: int = 512
+        messages: list[dict[str, str]],
+        max_new_tokens: int = 512,
+        on_chunk: Callable[[str], None] | None = None
     ) -> str:
 
         with self.gpu_manager.acquire():
 
             return self.chat_engine.generate(
                 messages=messages,
-                max_new_tokens=max_new_tokens
+                max_new_tokens=max_new_tokens,
+                on_chunk=on_chunk
             )
 
     def generate_image(

@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -7,6 +8,7 @@ from app.ai.engines.qwen_image import ImageResult
 from app.ai.intent_detector import IntentDetector
 from app.ai.model_manager import ModelManager, get_model_manager
 from app.ai.prompt_enhancer import PromptEnhancer
+
 from app.models.enums import ChatMode, MessageType
 
 
@@ -48,6 +50,7 @@ class AIOrchestrator:
             encoding="utf-8"
         ).strip()
 
+    # Main orchestration method
     def process(
         self,
         context: ConversationContext,
@@ -56,26 +59,31 @@ class AIOrchestrator:
         height: int = 512,
         seed: Optional[int] = None,
         prompt_enhancement: bool = True,
-        max_new_tokens: int = 512
+        max_new_tokens: int = 512,
+        on_text_chunk: Callable[[str], None] | None = None
     ) -> OrchestrationResult:
 
+        # Validate user prompt
         if not context.current_prompt.strip():
+
             raise ValueError("Prompt cannot be empty.")
 
-        # Step 1: Detect intent
+        # Detect user intent
         intent = self.intent_detector.detect(
             context=context,
             mode=mode
         )
 
-        # Step 2: Route to the appropriate operation
+        # Handle conversational requests
         if intent == ChatMode.CHAT:
 
             return self._process_chat(
                 context=context,
-                max_new_tokens=max_new_tokens
+                max_new_tokens=max_new_tokens,
+                on_text_chunk=on_text_chunk
             )
 
+        # Handle image generation requests
         if intent == ChatMode.IMAGE:
 
             return self._process_image(
@@ -88,19 +96,24 @@ class AIOrchestrator:
 
         raise ValueError(f"Unsupported intent: {intent}")
 
+    # Process conversational requests
     def _process_chat(
         self,
         context: ConversationContext,
-        max_new_tokens: int
+        max_new_tokens: int,
+        on_text_chunk: Callable[[str], None] | None = None
     ) -> OrchestrationResult:
 
+        # Prepare conversation history
         messages = context.to_messages(
             system_prompt=self.system_prompt
         )
 
+        # Generate text with optional streaming
         response = self.model_manager.chat(
             messages=messages,
-            max_new_tokens=max_new_tokens
+            max_new_tokens=max_new_tokens,
+            on_chunk=on_text_chunk
         )
 
         return OrchestrationResult(
@@ -110,6 +123,7 @@ class AIOrchestrator:
             model_used="Qwen2.5-1.5B-Instruct"
         )
 
+    # Process image generation requests
     def _process_image(
         self,
         context: ConversationContext,
@@ -119,15 +133,18 @@ class AIOrchestrator:
         prompt_enhancement: bool
     ) -> OrchestrationResult:
 
-        original_prompt = context.current_prompt.strip()
+        # Preserve original user request
+        original_prompt = (
+            context.current_prompt.strip()
+        )
 
-        # Step 1: Prepare the image prompt
+        # Prepare enhanced image prompt
         generation_prompt = self.prompt_enhancer.enhance(
             context=context,
             enabled=prompt_enhancement
         )
 
-        # Step 2: Generate image
+        # Generate image through Model Manager
         image_result = self.model_manager.generate_image(
             prompt=generation_prompt,
             width=width,
@@ -135,11 +152,13 @@ class AIOrchestrator:
             seed=seed
         )
 
-        # Step 3: Construct the standardized result
+        # Return standardized image response
         return OrchestrationResult(
             intent=ChatMode.IMAGE,
             message_type=MessageType.MIXED,
-            content="Your image has been generated successfully.",
+            content=(
+                "Your image has been generated successfully."
+            ),
             model_used=image_result.model_name,
             image=image_result,
             original_prompt=original_prompt,
@@ -152,6 +171,7 @@ class AIOrchestrator:
         )
 
 
+# Orchestrator factory
 def get_orchestrator() -> AIOrchestrator:
 
     model_manager = get_model_manager()

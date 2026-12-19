@@ -49,3 +49,55 @@ class GenerationJobRepository(BaseRepository[GenerationJob]):
         )
 
         return self.db.scalar(statement)
+
+    def find_active_by_chat(
+        self,
+        chat_id: UUID
+    ) -> GenerationJob | None:
+
+        statement = (
+            select(GenerationJob)
+            .join(GenerationJob.input_message)
+            .where(
+                Message.chat_id == chat_id,
+                GenerationJob.status.in_([
+                    JobStatus.QUEUED,
+                    JobStatus.PROCESSING
+                ])
+            )
+            .limit(1)
+        )
+
+        return self.db.scalar(statement)
+
+    def find_by_id_for_update(
+        self,
+        job_id: UUID
+    ) -> GenerationJob | None:
+
+        statement = (
+            select(GenerationJob)
+            .where(GenerationJob.id == job_id)
+            .with_for_update()
+        )
+
+        return self.db.scalar(statement)
+
+    def find_owned_job_for_update(
+        self,
+        job_id: UUID,
+        user_id: UUID
+    ) -> GenerationJob | None:
+
+        statement = (
+            select(GenerationJob)
+            .join(GenerationJob.input_message)
+            .join(Message.chat)
+            .where(
+                GenerationJob.id == job_id,
+                Chat.user_id == user_id
+            )
+            .with_for_update(of=GenerationJob)
+        )
+
+        return self.db.scalar(statement)
