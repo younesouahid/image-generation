@@ -186,9 +186,9 @@ export function ChatPage() {
 
   return (
     <div className="
-      flex h-full min-h-0
-      flex-col overflow-hidden
-    ">
+  flex h-full w-full min-h-0 min-w-0
+  flex-col overflow-hidden
+">
 
       {/* Conversation messages */}
 
@@ -257,9 +257,11 @@ export function ChatPage() {
       {/* Conversation footer */}
 
       <footer className="
-        shrink-0 border-t border-border
-        bg-background px-4 py-2 sm:px-8
-      ">
+  shrink-0 border-t border-border
+  bg-background px-3 pt-2
+  pb-[max(0.5rem,env(safe-area-inset-bottom))]
+  sm:px-8
+">
         <div className="
           mx-auto w-full max-w-5xl space-y-2
         ">

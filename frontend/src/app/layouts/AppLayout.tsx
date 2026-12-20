@@ -83,11 +83,9 @@ export function AppLayout() {
           onOpenMobile={() => setMobileOpen(true)}
         />
 
-        <main
-          className="min-h-0 flex-1 overflow-y-auto"
-        >
-          <Outlet />
-        </main>
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
+  <Outlet />
+</main>
       </div>
 
     </div>

@@ -129,3 +129,53 @@
   border: 0;
   border-top: 1px solid var(--border);
 }
+
+/* Responsive Markdown content */
+
+.message-markdown {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive code blocks */
+
+.message-markdown pre {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre;
+    overflow-wrap: normal;
+}
+
+.message-markdown pre code {
+    white-space: pre;
+    overflow-wrap: normal;
+}
+
+/* Responsive tables */
+
+.message-markdown table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Responsive images */
+
+.message-markdown img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Mobile typography */
+
+@media (max-width: 640px) {
+    .message-markdown {
+        font-size: 0.875rem;
+        line-height: 1.65;
+    }
+
+    .message-markdown pre {
+        font-size: 0.75rem;
+    }
+}
