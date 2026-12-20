@@ -1,12 +1,12 @@
-import { useParams } from "react-router-dom"
-
+import {
+  useParams,
+  useLocation,
+  useNavigate,
+} from "react-router-dom"
 import {
   LoaderCircle,
   AlertCircle,
-  RefreshCw,
-  Sparkles,
-  MessageSquare,
-  ImagePlus,
+  Archive,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,16 @@ import { getErrorMessage } from "@/shared/api/api-error"
 import { useMessages } from "@/features/messages/hooks/use-messages"
 
 import { MessageList } from "@/features/messages/components/MessageList"
+
+import {
+  PromptComposer,
+  type PromptDraft,
+} from "@/features/messages/components/PromptComposer"
+
+import { useGeneration } from "@/features/generation/hooks/use-generation"
+
+import { GenerationStatus } from "@/features/generation/components/GenerationStatus"
+
 import { useChat } from "../hooks/use-chats"
 
 
@@ -25,9 +35,23 @@ export function ChatPage() {
     chatId: string
   }>()
 
-  const chat = useChat(chatId ?? "")
+  const currentChatId = chatId ?? ""
 
-  const messages = useMessages(chatId ?? "")
+  const location = useLocation()
+
+const navigate = useNavigate()
+
+const draft = (
+  location.state as {
+    promptDraft?: PromptDraft
+  } | null
+)?.promptDraft
+
+  const chat = useChat(currentChatId)
+
+  const messages = useMessages(currentChatId)
+
+  const generation = useGeneration(currentChatId)
 
 
   // =============================
@@ -79,7 +103,6 @@ export function ChatPage() {
         >
           Try again
         </Button>
-
       </div>
     )
   }
@@ -89,21 +112,20 @@ export function ChatPage() {
 
   const mode = conversation.mode
 
+  const hasFinalMessage = Boolean(
+  generation.outputMessageId &&
+    messages.data?.some(
+      (message) =>
+        message.id === generation.outputMessageId
+    )
+)
 
-  const ModeIcon =
-    mode === "IMAGE"
-      ? ImagePlus
-      : mode === "CHAT"
-        ? MessageSquare
-        : Sparkles
+const liveText =
+  generation.isBusy && !hasFinalMessage
+    ? generation.streamingText
+    : ""
 
 
-  const modeLabel =
-    mode === "IMAGE"
-      ? "Image generation"
-      : mode === "CHAT"
-        ? "Chat"
-        : "Auto"
 
 
   return (
@@ -111,75 +133,7 @@ export function ChatPage() {
       className="flex h-full min-h-0 flex-col"
     >
 
-      {/* ============================= */}
-      {/* Conversation header */}
-      {/* ============================= */}
-
-      <div
-        className="flex shrink-0 items-center
-                   justify-between gap-4
-                   border-b border-border
-                   px-4 py-3 sm:px-6"
-      >
-
-        <div className="min-w-0">
-          <h1
-            className="truncate text-sm
-                       font-semibold sm:text-base"
-          >
-            {conversation.title}
-          </h1>
-
-          <p
-            className="mt-1 text-xs
-                       text-muted-foreground"
-          >
-            {messages.data?.length ?? 0} messages
-          </p>
-        </div>
-
-
-        <div className="flex shrink-0 items-center gap-2">
-
-          {/* AI mode */}
-
-          <div
-            className="flex items-center gap-2
-                       rounded-lg bg-primary/10
-                       px-3 py-2 text-xs
-                       font-medium text-primary"
-          >
-            <ModeIcon className="size-3.5" />
-
-            {modeLabel}
-          </div>
-
-
-          {/* Refresh messages */}
-
-          <Button
-            variant="ghost"
-            size="icon"
-            disabled={messages.isFetching}
-            title="Refresh messages"
-            aria-label="Refresh messages"
-            onClick={() => void messages.refetch()}
-            className="rounded-lg"
-          >
-            <RefreshCw
-              className={
-                messages.isFetching
-                  ? "size-4 animate-spin"
-                  : "size-4"
-              }
-            />
-          </Button>
-
-        </div>
-
-      </div>
-
-
+      
       {/* ============================= */}
       {/* Message history */}
       {/* ============================= */}
@@ -196,7 +150,8 @@ export function ChatPage() {
                        justify-center"
           >
             <LoaderCircle
-              className="size-6 animate-spin text-primary"
+              className="size-6 animate-spin
+                         text-primary"
             />
           </div>
 
@@ -232,17 +187,106 @@ export function ChatPage() {
         ) : (
 
           <MessageList
-            key={conversation.id}
-            messages={messages.data ?? []}
-            mode={mode}
-          />
+  key={conversation.id}
+  messages={messages.data ?? []}
+  mode={mode}
+  streamingText={liveText}
+  streamConnection={
+    generation.streamConnection
+  }
+/>
 
         )}
-
       </div>
 
 
-      {/* Composer will be added in Phase 6.2 */}
+      {/* ============================= */}
+      {/* Bottom composer area */}
+      {/* ============================= */}
+
+      {/* Bottom composer area */}
+
+<div
+  className="shrink-0
+             border-t border-border
+             bg-background px-4 py-2 sm:px-8"
+>
+  <div
+    className="mx-auto w-full
+               max-w-5xl space-y-2"
+  >
+
+          {/* Active generation status */}
+
+          {generation.isBusy && (
+            <GenerationStatus
+  job={generation.job}
+  error={generation.jobError}
+  isSending={generation.isSending}
+  isCancelling={generation.isCancelling}
+  streamConnection={
+    generation.streamConnection
+  }
+  onCancel={generation.cancelGeneration}
+  onRetry={generation.retryStatus}
+/>
+          )}
+
+
+          {/* Archived conversations are read-only */}
+
+          {conversation.is_archived ? (
+
+            <div
+              className="flex items-center
+                         justify-center gap-2
+                         rounded-xl bg-muted p-4
+                         text-sm text-muted-foreground"
+            >
+              <Archive className="size-4" />
+
+              Restore this conversation to send messages.
+            </div>
+
+          ) : (
+
+            <PromptComposer
+  key={conversation.id}
+  initialMode={mode}
+  initialDraft={draft}
+  disabled={
+    generation.isBusy ||
+    messages.isLoading ||
+    Boolean(
+      messages.isError && !messages.data
+    )
+  }
+  isSending={generation.isSending}
+  onSend={async (data) => {
+
+    await generation.sendMessage(data)
+
+    // Remove the reused draft after successful submission.
+    if (
+      draft &&
+      window.location.pathname ===
+        `/app/chat/${conversation.id}`
+    ) {
+      navigate(
+        location.pathname,
+        {
+          replace: true,
+          state: null,
+        }
+      )
+    }
+  }}
+/>
+
+          )}
+
+        </div>
+      </div>
 
     </section>
   )

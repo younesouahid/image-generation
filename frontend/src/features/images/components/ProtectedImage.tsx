@@ -9,6 +9,8 @@ import {
 
 import { Button } from "@/components/ui/button"
 
+import { cn } from "@/lib/utils"
+
 import { useAuthStore } from "@/features/auth/store/auth-store"
 
 import { getQueryKeys } from "@/shared/query/query-keys"
@@ -16,18 +18,34 @@ import { getQueryKeys } from "@/shared/query/query-keys"
 import { imageApi } from "../api/image-api"
 
 
+type ImageVariant =
+  | "message"
+  | "thumbnail"
+  | "preview"
+
+
 interface ProtectedImageProps {
   imageId: string
+
   alt?: string
+
+  variant?: ImageVariant
+
+  onPreview?: () => void
 }
 
 
 export function ProtectedImage({
   imageId,
   alt = "Generated image",
+  variant = "message",
+  onPreview,
 }: ProtectedImageProps) {
 
-  const imageRef = useRef<HTMLImageElement>(null)
+  const imageRef =
+    useRef<HTMLImageElement>(null)
+
+  const clickable = Boolean(onPreview)
 
   const user = useAuthStore(
     (state) => state.user
@@ -41,75 +59,101 @@ export function ProtectedImage({
 
 
   const image = useQuery({
+
     queryKey: [
       ...keys.images.detail(imageId),
       "content",
     ],
 
     queryFn: ({ signal }) =>
-      imageApi.getImageContent(imageId, signal),
+      imageApi.getImageContent(
+        imageId,
+        signal
+      ),
 
     enabled: Boolean(user && imageId),
 
     staleTime: 5 * 60 * 1000,
 
     gcTime: 30 * 1000,
+
   })
 
 
-  // Create and release the temporary image URL.
+  // Create and dispose of temporary object URLs.
   useEffect(() => {
-    if (!image.data || !imageRef.current) {
+
+    if (
+      !image.data ||
+      !imageRef.current
+    ) {
       return
     }
 
     const element = imageRef.current
 
-    const objectUrl = URL.createObjectURL(
-      image.data
-    )
+    const objectUrl =
+      URL.createObjectURL(image.data)
 
     element.src = objectUrl
 
     return () => {
+
       element.removeAttribute("src")
 
       URL.revokeObjectURL(objectUrl)
     }
 
-  }, [image.data])
+  }, [
+    image.data,
+    imageId,
+    variant,
+    clickable,
+  ])
 
 
-  if (image.isLoading) {
+  const placeholderClass = cn(
+
+    "flex flex-col items-center justify-center",
+    "gap-3 overflow-hidden bg-muted",
+
+    variant === "thumbnail"
+      ? "aspect-square w-full"
+      : "aspect-square w-full max-w-sm rounded-2xl border border-border"
+  )
+
+
+  // =============================
+  // LOADING
+  // =============================
+
+  if (!image.data && image.isLoading) {
     return (
-      <div
-        className="flex aspect-square w-full
-                   max-w-sm items-center
-                   justify-center rounded-2xl
-                   border border-border bg-muted"
-      >
+      <div className={placeholderClass}>
+
         <LoaderCircle
           className="size-6 animate-spin
                      text-muted-foreground"
         />
+
       </div>
     )
   }
 
 
-  if (image.isError || !image.data) {
+  // =============================
+  // ERROR
+  // =============================
+
+  if (!image.data) {
     return (
-      <div
-        className="flex aspect-square w-full
-                   max-w-sm flex-col items-center
-                   justify-center gap-4 rounded-2xl
-                   border border-border bg-muted"
-      >
+      <div className={placeholderClass}>
+
         <ImageOff
           className="size-8 text-muted-foreground"
         />
 
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Unable to load image
         </p>
 
@@ -120,22 +164,71 @@ export function ProtectedImage({
         >
           Try again
         </Button>
+
       </div>
     )
   }
 
 
+  // =============================
+  // IMAGE CONTENT
+  // =============================
+
+  const renderedImage = (
+    <img
+      ref={imageRef}
+      alt={alt}
+      className={cn(
+
+        "block max-w-full",
+
+        variant === "thumbnail"
+          ? "h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+
+          : variant === "preview"
+            ? "mx-auto max-h-[65dvh] w-auto object-contain"
+
+            : "max-h-[640px] w-auto object-contain"
+      )}
+    />
+  )
+
+
   return (
     <figure
-      className="max-w-xl overflow-hidden
-                 rounded-2xl border border-border"
+      className={cn(
+
+        "overflow-hidden",
+
+        variant === "thumbnail"
+          ? "aspect-square w-full bg-muted"
+
+          : variant === "preview"
+            ? "flex w-full items-center justify-center rounded-xl bg-muted"
+
+            : "max-w-xl rounded-2xl border border-border"
+      )}
     >
-      <img
-        ref={imageRef}
-        alt={alt}
-        className="block max-h-[640px] w-auto
-                   max-w-full object-contain"
-      />
+
+      {onPreview ? (
+
+        <button
+          type="button"
+          onClick={onPreview}
+          aria-label="Open image preview"
+          className="group block h-full w-full
+                     overflow-hidden cursor-zoom-in
+                     focus-visible:outline-2"
+        >
+          {renderedImage}
+        </button>
+
+      ) : (
+
+        renderedImage
+
+      )}
+
     </figure>
   )
 }

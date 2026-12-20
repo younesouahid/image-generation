@@ -23,6 +23,8 @@ import { PlaceholderPage } from "@/shared/components/PlaceholderPage"
 
 import { AppLayout } from "@/app/layouts/AppLayout"
 
+import { GalleryPage } from "@/features/images/pages/GalleryPage"
+
 
 export function AppRouter() {
   return (
@@ -73,14 +75,9 @@ export function AppRouter() {
 
             {/* Image gallery */}
             <Route
-              path="gallery"
-              element={
-                <PlaceholderPage
-                  title="Image gallery"
-                  description="Your generated images will appear here once the gallery is implemented."
-                />
-              }
-            />
+  path="gallery"
+  element={<GalleryPage />}
+/>
 
             {/* User settings */}
             <Route
