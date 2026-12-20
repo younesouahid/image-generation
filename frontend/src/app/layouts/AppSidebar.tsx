@@ -16,10 +16,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 
-import {
-  Avatar,
-  AvatarFallback,
-} from "@/components/ui/avatar"
+
 
 import {
   DropdownMenu,
@@ -41,6 +38,12 @@ import { useCreateChat } from "@/features/chats/hooks/use-chats"
 import { ChatHistory } from "@/features/chats/components/ChatHistory"
 
 import { getErrorMessage } from "@/shared/api/api-error"
+
+import { useSettings } from
+  "@/features/settings/hooks/use-settings"
+
+  import { UserAvatar } from
+  "@/features/users/components/UserAvatar"
 
 
 interface AppSidebarProps {
@@ -75,13 +78,15 @@ export function AppSidebar({
 
   const createChat = useCreateChat()
 
+  const settings = useSettings()
+
 
   // Create a new conversation.
   async function handleNewChat() {
     try {
       const chat = await createChat.mutateAsync({
         title: "New conversation",
-        mode: "AUTO",
+        mode: settings.data?.default_chat_mode ?? "AUTO",
       })
 
       navigate(`/app/chat/${chat.id}`)
@@ -108,8 +113,7 @@ export function AppSidebar({
   }
 
 
-  const initials =
-    user?.username?.slice(0, 2).toUpperCase() ?? "U"
+
 
 
   return (
@@ -163,7 +167,9 @@ export function AppSidebar({
       >
         <Button
           onClick={handleNewChat}
-          disabled={createChat.isPending}
+          disabled={
+  settings.isPending || createChat.isPending
+}
           title="New conversation"
           aria-label="New conversation"
           className={cn(
@@ -299,14 +305,10 @@ export function AppSidebar({
             >
               {/* User avatar */}
 
-              <Avatar className="size-9 shrink-0">
-                <AvatarFallback
-                  className="bg-primary/15
-                             font-medium text-primary"
-                >
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
+              <UserAvatar
+  user={user}
+  className="size-9 text-sm"
+/>
 
 
               {/* User information */}

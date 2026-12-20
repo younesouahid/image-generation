@@ -19,11 +19,13 @@ import { WorkspacePage } from "@/features/workspace/pages/WorkspacePage"
 
 import { ChatPage } from "@/features/chats/pages/ChatPage"
 
-import { PlaceholderPage } from "@/shared/components/PlaceholderPage"
 
 import { AppLayout } from "@/app/layouts/AppLayout"
 
 import { GalleryPage } from "@/features/images/pages/GalleryPage"
+
+import { SettingsPage } from
+  "@/features/settings/pages/SettingsPage"
 
 
 export function AppRouter() {
@@ -81,14 +83,9 @@ export function AppRouter() {
 
             {/* User settings */}
             <Route
-              path="settings"
-              element={
-                <PlaceholderPage
-                  title="Settings"
-                  description="Profile and AI generation settings will be available here."
-                />
-              }
-            />
+  path="settings"
+  element={<SettingsPage />}
+/>
 
           </Route>
 

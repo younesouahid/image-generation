@@ -16,6 +16,9 @@ import { useUIStore } from "@/shared/stores/ui-store"
 import { AppSidebar } from "./AppSidebar"
 import { AppHeader } from "./AppHeader"
 
+import { ThemeSynchronizer } from
+  "@/features/settings/components/ThemeSynchronizer"
+
 
 export function AppLayout() {
   const collapsed = useUIStore(
@@ -29,6 +32,8 @@ export function AppLayout() {
       className="flex h-dvh overflow-hidden
                  bg-background text-foreground"
     >
+
+      <ThemeSynchronizer />
 
       {/* Desktop sidebar */}
       <aside

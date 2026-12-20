@@ -12,6 +12,20 @@ import { Button } from "@/components/ui/button"
 
 import { useUIStore } from "@/shared/stores/ui-store"
 
+import { toast } from "sonner"
+
+import {
+  useSettings,
+  useUpdateSettings,
+  useSettingsSaving,
+} from "@/features/settings/hooks/use-settings"
+
+import { getErrorMessage } from
+  "@/shared/api/api-error"
+
+import type { Theme } from
+  "@/shared/api/api-types"
+
 
 interface AppHeaderProps {
   onOpenMobile: () => void
@@ -22,6 +36,10 @@ export function AppHeader({
   onOpenMobile,
 }: AppHeaderProps) {
   const location = useLocation()
+
+  const settings = useSettings()
+const updateSettings = useUpdateSettings()
+const isSaving = useSettingsSaving()
 
   const theme = useUIStore(
     (state) => state.theme
@@ -35,9 +53,6 @@ export function AppHeader({
     (state) => state.toggleSidebar
   )
 
-  const toggleTheme = useUIStore(
-    (state) => state.toggleTheme
-  )
 
 
   let pageTitle = "Workspace"
@@ -53,6 +68,23 @@ export function AppHeader({
   ) {
     pageTitle = "Settings"
   }
+
+  async function handleToggleTheme() {
+  if (!settings.data || isSaving) {
+    return
+  }
+
+  const nextTheme: Theme =
+    theme === "dark" ? "LIGHT" : "DARK"
+
+  try {
+    await updateSettings.mutateAsync({
+      theme: nextTheme,
+    })
+  } catch (error) {
+    toast.error(getErrorMessage(error))
+  }
+}
 
 
   return (
@@ -110,8 +142,9 @@ export function AppHeader({
       <Button
         variant="ghost"
         size="icon"
-        onClick={toggleTheme}
-        aria-label={
+onClick={handleToggleTheme}
+disabled={!settings.data || isSaving}        
+aria-label={
           theme === "dark"
             ? "Switch to light mode"
             : "Switch to dark mode"
